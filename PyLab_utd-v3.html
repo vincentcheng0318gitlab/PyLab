@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS1302A Python Coding Practice Lab (Pyodide)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .code-font {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      tab-size: 4;
+      white-space: pre;
+    }
+    .editor-textarea {
+      resize: none;
+      caret-color: #38bdf8;
+    }
+    .editor-textarea:focus {
+      outline: none;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+    @keyframes glowGreen3s {
+      0% {
+        background-color: rgba(5, 150, 105, 0.34);
+        box-shadow: inset 0 0 140px rgba(16, 185, 129, 0.45);
+      }
+      70% {
+        background-color: rgba(4, 120, 87, 0.22);
+        box-shadow: inset 0 0 90px rgba(5, 150, 105, 0.28);
+      }
+      100% {
+        background-color: #020617;
+        box-shadow: inset 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+    @keyframes glowRed3s {
+      0% {
+        background-color: rgba(190, 18, 60, 0.36);
+        box-shadow: inset 0 0 140px rgba(225, 29, 72, 0.48);
+      }
+      70% {
+        background-color: rgba(159, 18, 57, 0.24);
+        box-shadow: inset 0 0 90px rgba(190, 18, 60, 0.30);
+      }
+      100% {
+        background-color: #020617;
+        box-shadow: inset 0 0 0 rgba(244, 63, 94, 0);
+      }
+    }
+    .answer-glow-correct {
+      animation: glowGreen3s 3s ease-out forwards;
+    }
+    .answer-glow-wrong {
+      animation: glowRed3s 3s ease-out forwards;
+    }
+
+    /* Corner 2-Hour Countdown Timer */
+    .corner-timer-widget {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 40;
+      width: 248px;
+      border-radius: 1rem;
+      border: 1px solid rgba(99, 102, 241, 0.50);
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.94));
+      backdrop-filter: blur(14px);
+      box-shadow: 0 22px 42px -10px rgba(2, 6, 23, 0.9), 0 0 24px rgba(79, 70, 229, 0.26);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .corner-timer-widget.timer-finished {
+      border-color: rgba(244, 63, 94, 0.65);
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.25);
+    }
+    .corner-timer-widget.is-collapsed .corner-timer-body {
+      display: none;
+    }
+    .corner-timer-widget.is-collapsed {
+      width: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-violet-500/35 selection:text-violet-100">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-sm font-bold text-white shadow-lg shadow-indigo-600/35">
+          Py
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-bold tracking-tight text-white sm:text-base">
+              PyLab
+            </h1>
+            <span class="hidden rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200 sm:inline-block">
+              CS1302A
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Vibe-coded by Vincent
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
+          <span class="text-slate-400">Score:</span>
+          <span id="header-score-count" class="ml-1 font-semibold text-emerald-400">0.0 / 0</span>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
+          <span class="text-slate-400">Solved:</span>
+          <span id="header-solved-count" class="ml-1 font-semibold text-sky-300">0 / 0</span>
+        </div>
+
+        <div
+          id="pyodide-status"
+          class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-300"
+        >
+          <span id="pyodide-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span id="pyodide-label">Python Idle</span>
+        </div>
+
+        <button
+          id="header-import-btn"
+          type="button"
+          class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition hover:from-indigo-500 hover:to-violet-500"
+        >
+          Import Encrypted File
+        </button>
+
+        <button
+          id="header-builder-btn"
+          type="button"
+          class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-slate-800"
+        >
+          Encrypt &amp; Export
+        </button>
+
+        <button
+          id="header-hosting-btn"
+          type="button"
+          class="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+        >
+          Hosting Guide
+        </button>
+
+        <button
+          id="header-explorer-btn"
+          type="button"
+          class="hidden rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+        >
+          File Explorer
+        </button>
+
+        <button
+          id="clean-all-progress-btn"
+          type="button"
+          title="Reset marks, penalty steps, saved code, and scratchpad inputs while keeping imported questions intact"
+          class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
+        >
+          Clean Progress
+        </button>
+
+        <button
+          id="clear-imported-btn"
+          type="button"
+          title="Delete all imported questions, saved code, and pass/mark status"
+          class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
+        >
+          Clear Imported Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Empty State View (Shown whenever zero questions are imported) -->
+  <section id="empty-state-view" class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div class="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/95 to-indigo-950/25 p-7 text-center shadow-2xl sm:p-12">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-500/10 text-2xl font-bold text-sky-300">
+        0
+      </div>
+      <h2 class="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        No Questions or Files Loaded
+      </h2>
+      <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        This practice workspace starts completely empty with no pre-loaded questions or files. Import an encrypted question file (<code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-sky-300">.enc</code>, <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-sky-300">.json</code>, or <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-sky-300">.txt</code>) to unlock the coding editor and Pyodide test runner.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <button
+          id="empty-import-btn"
+          type="button"
+          class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/35 transition hover:from-indigo-500 hover:to-violet-500"
+        >
+          Import Encrypted File
+        </button>
+
+        <button
+          id="empty-builder-btn"
+          type="button"
+          class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-emerald-500/50 hover:bg-slate-800"
+        >
+          Encrypt &amp; Export Questions
+        </button>
+
+        <button
+          id="empty-hosting-btn"
+          type="button"
+          class="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-5 py-3 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
+        >
+          Hosting Guide
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- File Explorer Main View (Shows imported .json / .enc bundles and isolated marks per file) -->
+  <section id="file-explorer-view" class="mx-auto hidden max-w-[1600px] px-4 py-6 sm:px-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-xl">
+      <div>
+        <h2 class="text-lg font-bold text-white">Imported Question Sets (File Explorer)</h2>
+        <p class="text-xs text-slate-400">
+          Each imported file keeps its own isolated marks and attempt penalty state — importing more files never mixes scores.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="explorer-cumulative-badge" class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+          All Files: 0.0 / 0 marks
+        </span>
+      </div>
+    </div>
+
+    <div id="explorer-cards-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+  </section>
+
+  <!-- Active Coding Workspace: Matches Wireframe Layout -->
+  <main id="workspace-view" class="mx-auto hidden max-w-[1600px] px-4 py-4 sm:px-6">
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
+
+      <!-- LEFT REGION: Unified Question + IDE Card (Program Block + Input/Output + Precheck/Check) -->
+      <section class="xl:col-span-9 rounded-3xl border border-slate-800 bg-slate-900/85 p-4 shadow-2xl sm:p-5">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+
+          <!-- Left Half Inside Main Box: Question Statement & Public Tests -->
+          <div class="flex flex-col justify-between lg:col-span-5">
+            <div>
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span
+                    id="q-badge"
+                    class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-300 ring-1 ring-inset ring-sky-500/30"
+                  >
+                    Q1
+                  </span>
+                  <span
+                    id="q-marks-pill"
+                    class="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300 ring-1 ring-inset ring-indigo-500/30"
+                  >
+                    0 marks
+                  </span>
+                </div>
+                <span
+                  id="q-status-pill"
+                  class="rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-0.5 text-xs font-medium text-slate-300"
+                >
+                  Unchecked
+                </span>
+              </div>
+
+              <h2 id="q-title" class="text-xl font-bold tracking-tight text-white"></h2>
+              <div id="q-prompt" class="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-300"></div>
+
+              <!-- Shown Tests -->
+              <div class="mt-4">
+                <div class="mb-1.5 flex items-center justify-between">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Shown Tests
+                  </h3>
+                  <span class="text-[11px] text-slate-500">Public assertions</span>
+                </div>
+                <pre
+                  id="q-shown-tests"
+                  class="code-font overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 text-emerald-200/90"
+                ></pre>
+              </div>
+            </div>
+
+            <!-- Optional Hint -->
+            <div id="q-extras-card" class="mt-4 hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+              <button
+                id="toggle-hint-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
+              >
+                <span>Hint</span>
+                <span id="hint-arrow" class="text-[10px]">▼</span>
+              </button>
+              <div
+                id="q-hint-panel"
+                class="mt-2.5 hidden rounded-lg border border-amber-500/20 bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-100/90"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Right Half Inside Main Box: Nested IDE Container (Program Block + Input/Output) + Action Buttons -->
+          <div class="flex flex-col lg:col-span-7">
+            <!-- Nested Container for Program Block + Input & Output -->
+            <div class="flex flex-1 flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-950/75 p-3 shadow-inner">
+
+              <!-- Program Block -->
+              <div class="flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-3.5 py-2">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+                    <span class="ml-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Program Block
+                    </span>
+                    <span id="editor-filename" class="code-font text-xs font-medium text-sky-300">
+                      question_1.py
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      id="load-starter-btn"
+                      type="button"
+                      class="hidden rounded-lg border border-slate-700 bg-slate-800/90 px-2 py-1 text-[11px] font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800"
+                    >
+                      Load Starter
+                    </button>
+                    <button
+                      id="reset-question-code-btn"
+                      type="button"
+                      class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[11px] font-medium text-rose-200 transition hover:border-rose-500/50 hover:bg-rose-500/10"
+                    >
+                      Reset Code
+                    </button>
+                  </div>
+                </div>
+
+                <div id="editor-scroll-box" class="relative flex h-72 overflow-auto bg-slate-950 sm:h-80">
+                  <div
+                    id="line-numbers"
+                    aria-hidden="true"
+                    class="code-font w-12 shrink-0 select-none whitespace-pre border-r border-slate-800/80 bg-slate-950/95 px-2.5 py-3 text-right text-slate-600"
+                  >1</div>
+                  <textarea
+                    id="code-editor"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="Python Code Editor"
+                    placeholder="# Write your Python solution here..."
+                    class="code-font editor-textarea min-h-full min-w-0 flex-1 overflow-hidden bg-transparent px-3.5 py-3 text-slate-100"
+                  ></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/90 bg-slate-900/70 px-3.5 py-1.5 text-[11px] text-slate-400">
+                  <div>
+                    <kbd class="rounded border border-slate-700 bg-slate-800 px-1 py-0.5 font-mono text-[10px] text-slate-300">Tab</kbd>
+                    4 spaces ·
+                    <kbd class="rounded border border-slate-700 bg-slate-800 px-1 py-0.5 font-mono text-[10px] text-slate-300">Shift+Tab</kbd>
+                    outdent
+                  </div>
+                  <span class="text-slate-500">Auto-saved locally</span>
+                </div>
+              </div>
+
+              <!-- Side-by-Side Input (Custom Scratchpad / stdin) & Output (Test Runner & stdout/stderr) -->
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <!-- Input Box -->
+                <div class="flex flex-col rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+                      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Input / Scratchpad
+                      </h3>
+                    </div>
+                    <button
+                      id="clear-custom-input-btn"
+                      type="button"
+                      class="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-400 transition hover:text-slate-200"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <p class="mb-1.5 text-[11px] text-slate-400">
+                    Manual <code class="font-mono text-sky-300">assert</code> checks or snippet executed during Precheck (runs instead of shown tests when entered):
+                  </p>
+                  <textarea
+                    id="custom-input-box"
+                    rows="5"
+                    spellcheck="false"
+                    placeholder="# Manual assertions (runs on Precheck):&#10;# assert piecewise_ramp([1, 3], [10, 20, 30])(2) == 20"
+                    class="code-font flex-1 rounded-lg border border-slate-800 bg-slate-950 p-2.5 text-xs text-sky-100 placeholder-slate-600 focus:border-sky-500/60 focus:outline-none"
+                  ></textarea>
+                </div>
+
+                <!-- Output Box -->
+                <div class="flex flex-col rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Output
+                      </h3>
+                      <span
+                        id="run-verdict-badge"
+                        class="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300"
+                      >
+                        Ready
+                      </span>
+                    </div>
+                    <button
+                      id="clear-output-btn"
+                      type="button"
+                      class="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-400 transition hover:text-slate-200"
+                    >
+                      Clear
+                    </button>
+                  </div>
+
+                  <div
+                    id="assertion-summary"
+                    class="mb-2 rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1.5 text-[11px] text-slate-300"
+                  >
+                    Click <strong>Precheck</strong> or <strong>Check</strong> below.
+                  </div>
+
+                  <div class="space-y-2 flex-1 flex flex-col">
+                    <div class="flex-1 flex flex-col">
+                      <div class="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        stdout
+                      </div>
+                      <pre
+                        id="console-stdout"
+                        class="code-font h-16 flex-1 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-2 text-xs text-slate-200"
+                      ></pre>
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                      <div class="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        stderr / Traceback
+                      </div>
+                      <pre
+                        id="console-stderr"
+                        class="code-font h-16 flex-1 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-2 text-xs text-rose-300"
+                      ></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Row Directly Beneath Input & Output: Precheck (left) & Check (right) -->
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <button
+                id="run-precheck-btn"
+                type="button"
+                disabled
+                class="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:from-blue-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span>▶ Precheck</span>
+                <span class="hidden text-[11px] font-normal text-indigo-200 sm:inline">(Shown + Scratchpad)</span>
+              </button>
+              <button
+                id="run-check-btn"
+                type="button"
+                disabled
+                class="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span>✓ Check</span>
+                <span class="hidden text-[11px] font-normal text-emerald-100 sm:inline">(Full Grade)</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR (Separated by Vertical Divider on Desktop): Question Navigator Grid + Mark Regime Cards -->
+      <aside class="xl:col-span-3 xl:border-l xl:border-slate-800/90 xl:pl-5 flex flex-col gap-4">
+
+        <!-- Top Right Card: Question Status Navigator Grid (6 columns x 2 rows = 12 pills) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-xl">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Question Status
+            </h3>
+            <div class="flex items-center gap-2 text-[10px] text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm bg-emerald-500"></span>Passed</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm bg-amber-400"></span>Tried</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm border border-slate-600 bg-slate-950"></span>New</span>
+            </div>
+          </div>
+
+          <div
+            id="question-tabs"
+            aria-label="Question Navigator Grid"
+            class="grid grid-cols-6 gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-2.5"
+          ></div>
+
+          <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+            <span id="sidebar-active-label" class="truncate font-medium text-slate-200">Q1</span>
+            <span id="sidebar-total-marks-pill" class="shrink-0 font-mono text-emerald-300">0.0 / 100</span>
+          </div>
+        </div>
+
+        <!-- Stacked Info Cards Beneath Navigator (Matching the 3 Horizontal Bars on Right of Wireframe) -->
+        <!-- Bar 1: Active Question Mark & Retry Status -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5 shadow-lg">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+              Current Question Regime
+            </span>
+            <span class="text-[11px] text-slate-400">-10% / failed Check</span>
+          </div>
+          <div id="regime-active-question-box" class="text-xs text-slate-300"></div>
+        </div>
+
+        <!-- Bar 2: Overall Score & Progress Bar -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              Total Score Summary
+            </span>
+            <span id="regime-total-score" class="font-mono text-xs font-bold text-emerald-300">0.0 / 0</span>
+          </div>
+          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              id="sidebar-score-bar"
+              class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+            ></div>
+          </div>
+          <p class="mt-2 text-[11px] leading-relaxed text-slate-400">
+            Precheck runs public tests without penalty. Check grades hidden tests (100% → 90% → … → 0% floor).
+          </p>
+        </div>
+
+        <!-- Bar 3: Full Question Marks Breakdown Table -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5 shadow-lg">
+          <div class="mb-2 flex items-center justify-between">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+              Marks Breakdown
+            </h3>
+            <span class="text-[10px] text-slate-500">Click row to jump</span>
+          </div>
+          <div class="max-h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70">
+            <table class="w-full text-left text-[11px]">
+              <thead class="sticky top-0 border-b border-slate-800 bg-slate-900 text-[10px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="px-2.5 py-1.5">Q</th>
+                  <th class="px-2 py-1.5">Max</th>
+                  <th class="px-2 py-1.5">Mult</th>
+                  <th class="px-2 py-1.5 text-right">Earned</th>
+                </tr>
+              </thead>
+              <tbody id="regime-breakdown-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal: Import Encrypted Questions / Encrypt & Export Bundle -->
+  <div
+    id="crypto-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="crypto-modal-title"
+  >
+    <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h2 id="crypto-modal-title" class="text-base font-bold text-white sm:text-lg">
+            Encrypted Question Bundle Manager
+          </h2>
+          <p class="text-xs text-slate-400">
+            Web Crypto API (PBKDF2-SHA256, 100,000+ iterations + AES-256-GCM)
+          </p>
+        </div>
+        <button
+          id="close-crypto-modal-btn"
+          type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white"
+        >
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="flex border-b border-slate-800 bg-slate-950/50 px-5 pt-3 gap-2">
+        <button
+          id="tab-import-encrypted"
+          type="button"
+          class="rounded-t-xl border-x border-t border-sky-500/40 bg-slate-900 px-4 py-2 text-xs font-semibold text-sky-300"
+        >
+          1. Import Encrypted File
+        </button>
+        <button
+          id="tab-encrypt-export"
+          type="button"
+          class="rounded-t-xl border-x border-t border-transparent bg-transparent px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200"
+        >
+          2. Encrypt &amp; Export Questions
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-5">
+        <!-- Pane 1: Import Encrypted File -->
+        <div id="pane-import-encrypted" class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label for="import-file-input" class="mb-1.5 block text-xs font-semibold text-slate-300">
+                Upload Encrypted File (.enc, .json, .txt)
+              </label>
+              <input
+                id="import-file-input"
+                type="file"
+                accept=".enc,.json,.txt,application/json,text/plain"
+                class="block w-full cursor-pointer rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="import-passphrase-input" class="mb-1.5 block text-xs font-semibold text-slate-300">
+                Passphrase
+              </label>
+              <input
+                id="import-passphrase-input"
+                type="password"
+                placeholder="Enter decryption passphrase"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="import-payload-textarea" class="text-xs font-semibold text-slate-300">
+                Or Paste Encrypted Payload JSON
+              </label>
+              <button
+                id="clear-import-payload-btn"
+                type="button"
+                class="text-xs text-slate-400 hover:text-slate-200"
+              >
+                Clear
+              </button>
+            </div>
+            <textarea
+              id="import-payload-textarea"
+              rows="5"
+              placeholder='{"format":"cs1302a-encrypted-questions-v1","kdf":"PBKDF2-SHA256","iterations":100000,"cipher":"AES-256-GCM","salt_b64":"...","iv_b64":"...","ciphertext_b64":"..."}'
+              class="code-font w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 placeholder-slate-600 focus:border-sky-500 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div
+            id="import-feedback"
+            class="hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
+          ></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span id="imported-count-label" class="text-xs text-slate-400">
+              0 questions currently loaded
+            </span>
+            <button
+              id="decrypt-import-btn"
+              type="button"
+              class="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-sky-600/20 transition hover:bg-sky-500 sm:text-sm"
+            >
+              Decrypt &amp; Load Questions
+            </button>
+          </div>
+        </div>
+
+        <!-- Pane 2: Encrypt & Export Bundle Builder -->
+        <div id="pane-encrypt-export" class="hidden space-y-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                Author a Question for Encryption
+              </h3>
+              <button
+                id="clear-draft-fields-btn"
+                type="button"
+                class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-slate-700"
+              >
+                Clear Fields
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="draft-id" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  ID (optional)
+                </label>
+                <input
+                  id="draft-id"
+                  type="text"
+                  placeholder="e.g. 1"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="draft-title" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  Title
+                </label>
+                <input
+                  id="draft-title"
+                  type="text"
+                  placeholder="e.g. Circular Segment Area"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="draft-marks" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  Marks
+                </label>
+                <input
+                  id="draft-marks"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="8"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label for="draft-prompt" class="mb-1 block text-[11px] font-medium text-slate-400">
+                Prompt (supports LaTeX $...$ and $$...$$)
+              </label>
+              <textarea
+                id="draft-prompt"
+                rows="2"
+                placeholder="Describe the problem requirements..."
+                class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div class="mt-3">
+              <label for="draft-starter-code" class="mb-1 block text-[11px] font-medium text-slate-400">
+                Starter Code (`starter_code`)
+              </label>
+              <textarea
+                id="draft-starter-code"
+                rows="3"
+                placeholder="def solve(x):&#10;    pass"
+                class="code-font w-full rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div>
+                <label for="draft-shown-tests" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  Shown Tests (`shown_tests`)
+                </label>
+                <textarea
+                  id="draft-shown-tests"
+                  rows="2"
+                  placeholder="assert solve(2) == 2"
+                  class="code-font w-full rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-xs text-emerald-200 focus:border-indigo-500 focus:outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label for="draft-hidden-tests" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  Hidden Tests (`hidden_tests`)
+                </label>
+                <textarea
+                  id="draft-hidden-tests"
+                  rows="2"
+                  placeholder="assert solve(-5) == -5"
+                  class="code-font w-full rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-xs text-amber-200 focus:border-indigo-500 focus:outline-none"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex-1 min-w-[200px]">
+                <label for="draft-hint" class="mb-1 block text-[11px] font-medium text-slate-400">
+                  Hint (optional)
+                </label>
+                <input
+                  id="draft-hint"
+                  type="text"
+                  placeholder="Optional hint..."
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <button
+                id="stage-question-btn"
+                type="button"
+                class="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+              >
+                + Stage Question
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">
+                Staged Questions (<span id="staged-count">0</span>)
+              </span>
+              <button
+                id="clear-staged-btn"
+                type="button"
+                class="text-xs text-rose-300 hover:text-rose-200"
+              >
+                Clear Staged
+              </button>
+            </div>
+            <div id="staged-list" class="max-h-28 space-y-1.5 overflow-y-auto text-xs text-slate-400">
+              No staged questions yet. Add a question above to build an encrypted bundle.
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 items-end">
+            <div class="sm:col-span-1">
+              <label for="export-passphrase-input" class="mb-1 block text-xs font-semibold text-slate-300">
+                Encryption Passphrase
+              </label>
+              <input
+                id="export-passphrase-input"
+                type="password"
+                placeholder="Choose a passphrase"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+            <div class="flex flex-wrap gap-2 sm:col-span-2 sm:justify-end">
+              <button
+                id="encrypt-bundle-btn"
+                type="button"
+                class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
+              >
+                Encrypt Bundle
+              </button>
+              <button
+                id="download-bundle-btn"
+                type="button"
+                disabled
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Download .json
+              </button>
+              <button
+                id="copy-bundle-btn"
+                type="button"
+                disabled
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Copy JSON
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="export-feedback"
+            class="hidden rounded-xl border px-3.5 py-2.5 text-xs"
+          ></div>
+
+          <div>
+            <label for="encrypted-output-textarea" class="mb-1 block text-xs font-semibold text-slate-300">
+              Encrypted JSON Output
+            </label>
+            <textarea
+              id="encrypted-output-textarea"
+              rows="4"
+              readonly
+              placeholder="Encrypted payload will appear here..."
+              class="code-font w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-emerald-200/90 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corner 2-Hour Countdown Timer -->
+  <aside
+    id="corner-timer"
+    class="corner-timer-widget"
+    aria-label="2-Hour Countdown Timer"
+  >
+    <div class="flex items-center justify-between gap-2 px-3 py-2">
+      <button
+        id="corner-timer-pill-btn"
+        type="button"
+        title="Toggle compact or expanded timer"
+        class="flex items-center gap-2 text-left focus:outline-none"
+      >
+        <span
+          id="corner-timer-dot"
+          class="h-2 w-2 shrink-0 rounded-full bg-sky-400"
+        ></span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          2h Timer
+        </span>
+        <span
+          id="corner-timer-compact-readout"
+          class="hidden code-font text-xs font-semibold tabular-nums text-white"
+        >02:00:00</span>
+      </button>
+
+      <div class="flex items-center gap-1">
+        <button
+          id="corner-timer-quick-toggle"
+          type="button"
+          title="Start or pause timer"
+          class="rounded-lg border border-indigo-500/40 bg-indigo-950/70 px-2 py-0.5 text-[11px] font-semibold text-violet-200 transition hover:border-violet-400/70 hover:bg-indigo-900/70"
+        >
+          Start
+        </button>
+        <button
+          id="corner-timer-collapse-btn"
+          type="button"
+          title="Minimize / Expand timer"
+          aria-label="Minimize or expand timer"
+          class="rounded-lg border border-transparent px-1.5 py-0.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
+        >
+          —
+        </button>
+      </div>
+    </div>
+
+    <div id="corner-timer-body" class="corner-timer-body border-t border-slate-800/90 px-3 pb-3 pt-2.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <div
+          id="corner-timer-display"
+          class="code-font text-2xl font-bold tracking-tight tabular-nums text-white"
+        >
+          02:00:00
+        </div>
+        <span
+          id="corner-timer-status"
+          class="rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300"
+        >
+          Ready
+        </span>
+      </div>
+
+      <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div
+          id="corner-timer-progress"
+          class="h-full w-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-fuchsia-500 transition-[width] duration-200"
+        ></div>
+      </div>
+
+      <div class="mt-2.5 grid grid-cols-2 gap-1.5">
+        <button
+          id="corner-timer-start-btn"
+          type="button"
+          class="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/30 transition hover:from-indigo-500 hover:to-violet-500"
+        >
+          Start
+        </button>
+        <button
+          id="corner-timer-reset-btn"
+          type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800"
+        >
+          Reset 2h
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal: Static Hosting Guide -->
+  <div
+    id="hosting-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="hosting-modal-title"
+  >
+    <div class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h2 id="hosting-modal-title" class="text-base font-bold text-white sm:text-lg">
+            Static Hosting Guide
+          </h2>
+          <p class="text-xs text-slate-400">
+            Host as a single static HTML file — no backend required
+          </p>
+        </div>
+        <button
+          id="close-hosting-modal-btn"
+          type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white"
+        >
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="space-y-4 overflow-y-auto p-5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+          <h3 class="mb-1.5 font-bold text-sky-300">GitHub Pages</h3>
+          <ol class="list-decimal space-y-1 pl-5 text-slate-300">
+            <li>Save this single HTML file as <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-sky-200">index.html</code> in your repository root.</li>
+            <li>Open <strong>Settings → Pages</strong>, choose <em>Deploy from a branch</em> (<code class="font-mono text-xs">main</code> / <code class="font-mono text-xs">/ (root)</code>), and save.</li>
+            <li>Visit <code class="font-mono text-xs">https://&lt;username&gt;.github.io/&lt;repo&gt;/</code>.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+          <h3 class="mb-1.5 font-bold text-indigo-300">InfinityFree (Static Hosting)</h3>
+          <ol class="list-decimal space-y-1 pl-5 text-slate-300">
+            <li>Upload the file as <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-indigo-200">index.html</code> inside the <code class="font-mono text-xs">htdocs</code> folder.</li>
+            <li>Serve over HTTPS so <code class="font-mono text-xs">crypto.subtle</code> (PBKDF2 + AES-GCM) is available in all browsers.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. State & IndexedDB Persistence (Starts Empty Until Encrypted Import)
+    // =========================================================================
+    const DB_NAME = "cs1302a_pyodide_practice_lab_db";
+    const DB_VERSION = 1;
+    const STORE_NAME = "workspace_state";
+    const STATE_RECORD_KEY = "current_state";
+    const LEGACY_LOCALSTORAGE_KEY = "cs1302a_pyodide_practice_lab_v3";
+    const STEP_DECREMENT = 0.1;
+    const FLOOR_MULTIPLIER = 0.0;
+
+    function createEmptyState() {
+      return {
+        questions: [],
+        bundles: [],
+        activeBundleId: null,
+        viewMode: "explorer",
+        activeQuestionId: null,
+        codes: {},
+        customInputs: {},
+        status: {}
+      };
+    }
+
+    function normalizeState(parsed) {
+      if (!parsed || typeof parsed !== "object") return createEmptyState();
+      const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
+      const bundles = Array.isArray(parsed.bundles) ? parsed.bundles : [];
+      const validIds = new Set(questions.map((q) => String(q.id)));
+      const activeQuestionId =
+        parsed.activeQuestionId && validIds.has(String(parsed.activeQuestionId))
+          ? String(parsed.activeQuestionId)
+          : questions.length > 0
+            ? String(questions[0].id)
+            : null;
+
+      const activeBundleId =
+        parsed.activeBundleId && bundles.some((b) => String(b.bundleId) === String(parsed.activeBundleId))
+          ? String(parsed.activeBundleId)
+          : bundles.length > 0
+            ? String(bundles[0].bundleId)
+            : null;
+
+      const viewMode =
+        parsed.viewMode === "solver" || parsed.viewMode === "explorer"
+          ? parsed.viewMode
+          : "explorer";
+
+      return {
+        questions,
+        bundles,
+        activeBundleId,
+        viewMode,
+        activeQuestionId,
+        codes: parsed.codes && typeof parsed.codes === "object" ? parsed.codes : {},
+        customInputs: parsed.customInputs && typeof parsed.customInputs === "object" ? parsed.customInputs : {},
+        status: parsed.status && typeof parsed.status === "object" ? parsed.status : {}
+      };
+    }
+
+    function openPracticeDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB is not supported in this browser."));
+          return;
+        }
+        const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB."));
+      });
+    }
+
+    async function idbGetState() {
+      const db = await openPracticeDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(STATE_RECORD_KEY);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error || new Error("Failed to read from IndexedDB."));
+      });
+    }
+
+    async function idbPutState(nextState) {
+      const db = await openPracticeDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(nextState, STATE_RECORD_KEY);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error || new Error("Failed to write to IndexedDB."));
+      });
+    }
+
+    async function idbClearState() {
+      const db = await openPracticeDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(STATE_RECORD_KEY);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error || new Error("Failed to clear IndexedDB."));
+      });
+    }
+
+    function loadLegacyLocalStorageState() {
+      try {
+        const raw = localStorage.getItem(LEGACY_LOCALSTORAGE_KEY);
+        if (!raw) return null;
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return null;
+      }
+    }
+
+    let state = createEmptyState();
+    let pyodideReady = false;
+    let pyodideInstance = null;
+    let isRunning = false;
+    let stagedQuestions = [];
+    let generatedEncryptedJson = "";
+    let pendingSavePromise = Promise.resolve();
+
+    function saveState() {
+      const snapshot = normalizeState(state);
+      pendingSavePromise = pendingSavePromise
+        .catch(() => {})
+        .then(() => idbPutState(snapshot))
+        .catch((err) => {
+          console.warn("Failed to persist state to IndexedDB:", err);
+        });
+      return pendingSavePromise;
+    }
+
+    async function clearAllPersistedState() {
+      state = createEmptyState();
+      pendingSavePromise = Promise.resolve();
+      try {
+        localStorage.removeItem(LEGACY_LOCALSTORAGE_KEY);
+      } catch {}
+      try {
+        await idbClearState();
+      } catch (err) {
+        console.warn("Failed to clear IndexedDB:", err);
+      }
+    }
+
+    async function hydrateStateFromDb() {
+      try {
+        const stored = await idbGetState();
+        if (stored) {
+          state = normalizeState(stored);
+          return;
+        }
+        const legacy = loadLegacyLocalStorageState();
+        if (legacy && legacy.questions.length > 0) {
+          state = legacy;
+          await idbPutState(state);
+          try {
+            localStorage.removeItem(LEGACY_LOCALSTORAGE_KEY);
+          } catch {}
+        }
+      } catch (err) {
+        console.warn("Falling back to legacy storage during hydration:", err);
+        const legacy = loadLegacyLocalStorageState();
+        if (legacy) state = legacy;
+      }
+    }
+
+    function getScopedQuestions() {
+      if (!state.questions.length) return [];
+      if (state.activeBundleId && Array.isArray(state.bundles)) {
+        const activeBundle = state.bundles.find((b) => String(b.bundleId) === String(state.activeBundleId));
+        if (activeBundle && Array.isArray(activeBundle.questionIds) && activeBundle.questionIds.length > 0) {
+          const idSet = new Set(activeBundle.questionIds.map((id) => String(id)));
+          const scoped = state.questions.filter((q) => idSet.has(String(q.id)));
+          if (scoped.length > 0) return scoped;
+        }
+      }
+      if (state.bundles && state.bundles.length > 0) {
+        const lastBundle = state.bundles[state.bundles.length - 1];
+        if (Array.isArray(lastBundle.questionIds) && lastBundle.questionIds.length > 0) {
+          const idSet = new Set(lastBundle.questionIds.map((id) => String(id)));
+          const scoped = state.questions.filter((q) => idSet.has(String(q.id)));
+          if (scoped.length > 0) return scoped;
+        }
+      }
+      return state.questions;
+    }
+
+    function getActiveQuestion() {
+      const scoped = getScopedQuestions();
+      if (!scoped.length) return null;
+      return scoped.find((q) => String(q.id) === String(state.activeQuestionId)) || scoped[0];
+    }
+
+    function getUserCode(q) {
+      const key = String(q.id);
+      if (Object.prototype.hasOwnProperty.call(state.codes, key)) {
+        return state.codes[key];
+      }
+      return "";
+    }
+
+    function getCustomInput(q) {
+      const key = String(q.id);
+      if (Object.prototype.hasOwnProperty.call(state.customInputs, key)) {
+        return state.customInputs[key];
+      }
+      return "";
+    }
+
+    // =========================================================================
+    // 2. Mark & Attempt Regime Calculation
+    // =========================================================================
+    function getRegimeMultiplier(penaltyStepsUsed) {
+      const steps = Math.max(0, Number(penaltyStepsUsed) || 0);
+      return Math.max(FLOOR_MULTIPLIER, Number((1.0 - steps * STEP_DECREMENT).toFixed(4)));
+    }
+
+    function computeQuestionMarkInfo(q) {
+      const maxMarks = Number(q.marks) > 0 ? Number(q.marks) : 0;
+      const st = state.status[String(q.id)] || {};
+      const hasChecked = Boolean(st.checked || st.allPassed);
+      const penaltyStepsUsed = Number(st.penaltyStepsUsed) || 0;
+      const allPassed = Boolean(st.allPassed);
+
+      let multiplier = 0.0;
+      let earned = 0.0;
+      let modeLabel = "Not Checked Yet";
+
+      if (!hasChecked) {
+        multiplier = 0.0;
+        earned = 0.0;
+        modeLabel = st.attempted ? "Prechecked" : "Not Checked";
+      } else if (allPassed) {
+        multiplier = getRegimeMultiplier(penaltyStepsUsed);
+        earned = Number((maxMarks * multiplier).toFixed(4));
+        modeLabel = penaltyStepsUsed > 0 ? `Passed (${Math.round(multiplier * 100)}%)` : "Passed (100%)";
+      } else {
+        multiplier = getRegimeMultiplier(Math.max(1, penaltyStepsUsed));
+        earned = 0.0;
+        modeLabel = `Failed (Step ${Math.max(1, penaltyStepsUsed)})`;
+      }
+
+      return {
+        maxMarks,
+        allPassed,
+        penaltyStepsUsed,
+        multiplier,
+        earned,
+        modeLabel
+      };
+    }
+
+    function formatMark(val) {
+      const rounded = Math.round(val * 100) / 100;
+      return Number.isInteger(rounded) ? `${rounded}.0` : String(rounded);
+    }
+
+    // =========================================================================
+    // 3. Web Crypto API Helpers (PBKDF2-SHA256 + AES-256-GCM)
+    // =========================================================================
+    const textEncoder = new TextEncoder();
+    const textDecoder = new TextDecoder();
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64) {
+      const cleaned = String(b64 || "").trim().replace(/\s+/g, "");
+      if (!cleaned || cleaned.length % 4 === 1 || !/^[A-Za-z0-9+/=]+$/.test(cleaned)) {
+        throw new Error("Invalid Base64 data in encrypted payload.");
+      }
+      const binary = atob(cleaned);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function deriveAesKey(passphrase, saltBytes, iterations = 100000) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("Web Crypto API unavailable. Use HTTPS or localhost.");
+      }
+      const keyMaterial = await window.crypto.subtle.importKey(
+        "raw",
+        textEncoder.encode(passphrase),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return window.crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: saltBytes,
+          iterations,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptPayload(questionsArr, passphrase) {
+      if (!passphrase) {
+        throw new Error("Enter a passphrase to encrypt the bundle.");
+      }
+      if (!Array.isArray(questionsArr) || questionsArr.length === 0) {
+        throw new Error("Stage at least one question before encrypting.");
+      }
+      const iterations = 100000;
+      const salt = window.crypto.getRandomValues(new Uint8Array(16));
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passphrase, salt, iterations);
+      const totalMarks = questionsArr.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
+      const plaintext = textEncoder.encode(
+        JSON.stringify({
+          format: "cs1302a-encrypted-questions-v1",
+          total_marks: totalMarks,
+          questions: questionsArr
+        })
+      );
+      const encrypted = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        plaintext
+      );
+
+      return JSON.stringify(
+        {
+          format: "cs1302a-encrypted-questions-v1",
+          kdf: "PBKDF2-SHA256",
+          hash: "SHA-256",
+          iterations,
+          cipher: "AES-256-GCM",
+          salt_b64: bytesToBase64(salt),
+          iv_b64: bytesToBase64(iv),
+          ciphertext_b64: bytesToBase64(new Uint8Array(encrypted))
+        },
+        null,
+        2
+      );
+    }
+
+    function parseQuestionItem(item, indexFallback, existingIds) {
+      if (!item || typeof item !== "object") {
+        throw new Error(`Question at index ${indexFallback} is not an object.`);
+      }
+      let id = item.id !== undefined && item.id !== null && String(item.id).trim() !== ""
+        ? String(item.id).trim()
+        : `q${indexFallback}`;
+      while (existingIds.has(id)) {
+        id = `${id}_${indexFallback}`;
+      }
+      existingIds.add(id);
+
+      const title = String(item.title || `Question ${indexFallback}`).trim();
+      const marks = Number.isFinite(Number(item.marks)) && Number(item.marks) > 0
+        ? Number(item.marks)
+        : 8;
+      const prompt = String(item.prompt ?? item.description ?? "").trim();
+      const starter_code = String(item.starter_code ?? "");
+      const shown_tests = String(item.shown_tests ?? item.shownTests ?? "").trim();
+      const hidden_tests = String(item.hidden_tests ?? item.hiddenTests ?? "").trim();
+      const hint = item.hint ? String(item.hint) : "";
+
+      if (!prompt && !shown_tests && !hidden_tests) {
+        throw new Error(`Question "${title}" is missing prompt and tests.`);
+      }
+
+      return {
+        id,
+        title,
+        marks,
+        prompt,
+        starter_code,
+        shown_tests,
+        hidden_tests,
+        hint
+      };
+    }
+
+    async function decryptAndParseQuestions(rawText, passphrase) {
+      if (!passphrase) {
+        throw new Error("Please enter the decryption passphrase.");
+      }
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        throw new Error("Please upload a file or paste an encrypted JSON payload.");
+      }
+
+      let envelope;
+      try {
+        envelope = JSON.parse(trimmed);
+      } catch {
+        throw new Error("Encrypted payload is not valid JSON.");
+      }
+
+      if (!envelope || typeof envelope !== "object") {
+        throw new Error("Invalid encrypted envelope structure.");
+      }
+
+      const saltB64 = envelope.salt_b64 ?? envelope.salt;
+      const ivB64 = envelope.iv_b64 ?? envelope.iv;
+      const cipherB64 = envelope.ciphertext_b64 ?? envelope.ciphertext;
+      const iter = Number(envelope.iterations ?? envelope.iter ?? 100000);
+
+      if (!saltB64 || !ivB64 || !cipherB64) {
+        throw new Error("Encrypted payload is missing salt, iv, or ciphertext fields.");
+      }
+      if (!Number.isInteger(iter) || iter < 10000 || iter > 2000000) {
+        throw new Error("Invalid PBKDF2 iteration count.");
+      }
+
+      const saltBytes = base64ToBytes(saltB64);
+      const ivBytes = base64ToBytes(ivB64);
+      const cipherBytes = base64ToBytes(cipherB64);
+
+      if (saltBytes.length < 8 || ivBytes.length < 12 || cipherBytes.length < 16) {
+        throw new Error("Invalid salt, IV, or ciphertext length.");
+      }
+
+      const key = await deriveAesKey(passphrase, saltBytes, iter);
+      let plainBytes;
+      try {
+        const decryptedBuf = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: ivBytes },
+          key,
+          cipherBytes
+        );
+        plainBytes = new Uint8Array(decryptedBuf);
+      } catch {
+        throw new Error("Decryption failed: incorrect passphrase or tampered payload.");
+      }
+
+      let decoded;
+      try {
+        decoded = JSON.parse(textDecoder.decode(plainBytes));
+      } catch {
+        throw new Error("Decrypted content is not valid JSON.");
+      }
+
+      const rawList = Array.isArray(decoded)
+        ? decoded
+        : Array.isArray(decoded?.questions)
+          ? decoded.questions
+          : null;
+
+      if (!rawList || rawList.length === 0) {
+        throw new Error("Decrypted payload must contain a non-empty questions array.");
+      }
+
+      const existingIds = new Set(state.questions.map((q) => String(q.id)));
+      return rawList.map((item, idx) =>
+        parseQuestionItem(item, state.questions.length + idx + 1, existingIds)
+      );
+    }
+
+    // =========================================================================
+    // 4. DOM References
+    // =========================================================================
+    const headerScoreCount = document.getElementById("header-score-count");
+    const headerSolvedCount = document.getElementById("header-solved-count");
+    const pyodideDot = document.getElementById("pyodide-dot");
+    const pyodideLabel = document.getElementById("pyodide-label");
+    const pyodideStatus = document.getElementById("pyodide-status");
+    const headerExplorerBtn = document.getElementById("header-explorer-btn");
+    const fileExplorerView = document.getElementById("file-explorer-view");
+    const explorerCardsGrid = document.getElementById("explorer-cards-grid");
+    const explorerCumulativeBadge = document.getElementById("explorer-cumulative-badge");
+    const headerImportBtn = document.getElementById("header-import-btn");
+    const headerBuilderBtn = document.getElementById("header-builder-btn");
+    const headerHostingBtn = document.getElementById("header-hosting-btn");
+    const cleanAllProgressBtn = document.getElementById("clean-all-progress-btn");
+    const clearImportedBtn = document.getElementById("clear-imported-btn");
+
+    const questionTabsEl = document.getElementById("question-tabs");
+    const sidebarActiveLabel = document.getElementById("sidebar-active-label");
+    const sidebarTotalMarksPill = document.getElementById("sidebar-total-marks-pill");
+    const sidebarScoreBar = document.getElementById("sidebar-score-bar");
+
+    const emptyStateView = document.getElementById("empty-state-view");
+    const emptyImportBtn = document.getElementById("empty-import-btn");
+    const emptyBuilderBtn = document.getElementById("empty-builder-btn");
+    const emptyHostingBtn = document.getElementById("empty-hosting-btn");
+
+    const workspaceView = document.getElementById("workspace-view");
+    const qBadge = document.getElementById("q-badge");
+    const qMarksPill = document.getElementById("q-marks-pill");
+    const qStatusPill = document.getElementById("q-status-pill");
+    const qTitle = document.getElementById("q-title");
+    const qPrompt = document.getElementById("q-prompt");
+    const qShownTests = document.getElementById("q-shown-tests");
+
+    const qExtrasCard = document.getElementById("q-extras-card");
+    const toggleHintBtn = document.getElementById("toggle-hint-btn");
+    const hintArrow = document.getElementById("hint-arrow");
+    const qHintPanel = document.getElementById("q-hint-panel");
+
+    const editorFilename = document.getElementById("editor-filename");
+    const lineNumbersEl = document.getElementById("line-numbers");
+    const codeEditor = document.getElementById("code-editor");
+    const customInputBox = document.getElementById("custom-input-box");
+    const clearCustomInputBtn = document.getElementById("clear-custom-input-btn");
+    const loadStarterBtn = document.getElementById("load-starter-btn");
+    const resetQuestionCodeBtn = document.getElementById("reset-question-code-btn");
+
+    const runPrecheckBtn = document.getElementById("run-precheck-btn");
+    const runCheckBtn = document.getElementById("run-check-btn");
+    const clearOutputBtn = document.getElementById("clear-output-btn");
+    const runVerdictBadge = document.getElementById("run-verdict-badge");
+    const assertionSummary = document.getElementById("assertion-summary");
+    const consoleStdout = document.getElementById("console-stdout");
+    const consoleStderr = document.getElementById("console-stderr");
+
+    const regimeTotalScore = document.getElementById("regime-total-score");
+    const regimeActiveQuestionBox = document.getElementById("regime-active-question-box");
+    const regimeBreakdownTbody = document.getElementById("regime-breakdown-tbody");
+
+    // Crypto Modal Refs
+    const cryptoModal = document.getElementById("crypto-modal");
+    const closeCryptoModalBtn = document.getElementById("close-crypto-modal-btn");
+    const tabImportEncrypted = document.getElementById("tab-import-encrypted");
+    const tabEncryptExport = document.getElementById("tab-encrypt-export");
+    const paneImportEncrypted = document.getElementById("pane-import-encrypted");
+    const paneEncryptExport = document.getElementById("pane-encrypt-export");
+
+    const importFileInput = document.getElementById("import-file-input");
+    const importPassphraseInput = document.getElementById("import-passphrase-input");
+    const importPayloadTextarea = document.getElementById("import-payload-textarea");
+    const clearImportPayloadBtn = document.getElementById("clear-import-payload-btn");
+    const decryptImportBtn = document.getElementById("decrypt-import-btn");
+    const importFeedback = document.getElementById("import-feedback");
+    const importedCountLabel = document.getElementById("imported-count-label");
+
+    const clearDraftFieldsBtn = document.getElementById("clear-draft-fields-btn");
+    const draftIdInput = document.getElementById("draft-id");
+    const draftTitleInput = document.getElementById("draft-title");
+    const draftMarksInput = document.getElementById("draft-marks");
+    const draftPromptInput = document.getElementById("draft-prompt");
+    const draftStarterCodeInput = document.getElementById("draft-starter-code");
+    const draftShownTestsInput = document.getElementById("draft-shown-tests");
+    const draftHiddenTestsInput = document.getElementById("draft-hidden-tests");
+    const draftHintInput = document.getElementById("draft-hint");
+    const stageQuestionBtn = document.getElementById("stage-question-btn");
+    const stagedCountEl = document.getElementById("staged-count");
+    const clearStagedBtn = document.getElementById("clear-staged-btn");
+    const stagedListEl = document.getElementById("staged-list");
+    const exportPassphraseInput = document.getElementById("export-passphrase-input");
+    const encryptBundleBtn = document.getElementById("encrypt-bundle-btn");
+    const downloadBundleBtn = document.getElementById("download-bundle-btn");
+    const copyBundleBtn = document.getElementById("copy-bundle-btn");
+    const exportFeedback = document.getElementById("export-feedback");
+    const encryptedOutputTextarea = document.getElementById("encrypted-output-textarea");
+
+    // Hosting Modal Refs
+    const hostingModal = document.getElementById("hosting-modal");
+    const closeHostingModalBtn = document.getElementById("close-hosting-modal-btn");
+
+    // =========================================================================
+    // 5. Rendering, KaTeX & UI Sync
+    // =========================================================================
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let katexAutoRenderFn = null;
+
+    function runKatexAutoRender(el) {
+      if (!el) return;
+      const fn = katexAutoRenderFn || (typeof window.renderMathInElement === "function" ? window.renderMathInElement : null);
+      if (typeof fn !== "function") return;
+      try {
+        fn(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      } catch {
+        // Ignore KaTeX render errors
+      }
+    }
+
+    function renderAllMath() {
+      runKatexAutoRender(qPrompt);
+      runKatexAutoRender(qHintPanel);
+    }
+
+    window.addEventListener("load", () => {
+      if (typeof window.renderMathInElement === "function" && window.renderMathInElement !== runKatexAutoRender) {
+        katexAutoRenderFn = window.renderMathInElement;
+      }
+      renderAllMath();
+    });
+
+    const editorScrollBox = document.getElementById("editor-scroll-box");
+
+    function updateLineNumbers() {
+      const lines = codeEditor.value.split("\n").length || 1;
+      const nums = [];
+      for (let i = 1; i <= lines; i++) {
+        nums.push(String(i));
+      }
+      lineNumbersEl.textContent = nums.join("\n");
+      codeEditor.style.height = "auto";
+      const minBoxHeight = editorScrollBox ? editorScrollBox.clientHeight : 280;
+      const contentHeight = Math.max(minBoxHeight, codeEditor.scrollHeight);
+      codeEditor.style.height = `${contentHeight}px`;
+      lineNumbersEl.style.minHeight = `${contentHeight}px`;
+    }
+
+    function setCollapsible(panelEl, arrowEl, expand) {
+      panelEl.classList.toggle("hidden", !expand);
+      arrowEl.textContent = expand ? "▲" : "▼";
+    }
+
+    function getStatusInfo(qId) {
+      const st = state.status[String(qId)];
+      if (!st) {
+        return {
+          label: "Unchecked",
+          cls: "border-slate-700 bg-slate-800/90 text-slate-300",
+          tileCls: "border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-500"
+        };
+      }
+      if (st.allPassed) {
+        return {
+          label: "Check Passed ✓",
+          cls: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+          tileCls: "border-emerald-400 bg-emerald-500 text-slate-950 font-bold shadow-sm shadow-emerald-500/30"
+        };
+      }
+      if (st.checked) {
+        return {
+          label: "Check Failed ✗",
+          cls: "border-rose-500/40 bg-rose-500/15 text-rose-300",
+          tileCls: "border-amber-300 bg-amber-400 text-slate-950 font-bold shadow-sm shadow-amber-400/30"
+        };
+      }
+      if (st.shownPassed) {
+        return {
+          label: "Precheck Passed",
+          cls: "border-sky-500/40 bg-sky-500/15 text-sky-300",
+          tileCls: "border-amber-300 bg-amber-400 text-slate-950 font-bold shadow-sm shadow-amber-400/30"
+        };
+      }
+      return {
+        label: "Attempted",
+        cls: "border-amber-500/40 bg-amber-500/15 text-amber-300",
+        tileCls: "border-amber-300 bg-amber-400 text-slate-950 font-bold shadow-sm shadow-amber-400/30"
+      };
+    }
+
+    function isQuestionSolved(qId) {
+      const st = state.status[String(qId)];
+      return Boolean(st && (st.allPassed || (st.shownPassed && st.hiddenPassed)));
+    }
+
+    function updateScoreAndSolvedHeader() {
+      const scoped = getScopedQuestions();
+      const total = scoped.length;
+      const solved = scoped.filter((q) => isQuestionSolved(q.id)).length;
+      const totalMax = scoped.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
+      const totalEarned = scoped.reduce((acc, q) => acc + computeQuestionMarkInfo(q).earned, 0);
+
+      headerSolvedCount.textContent = `${solved} / ${total}`;
+      headerScoreCount.textContent = `${formatMark(totalEarned)} / ${totalMax}`;
+      regimeTotalScore.textContent = `${formatMark(totalEarned)} / ${totalMax}`;
+      sidebarTotalMarksPill.textContent = `${formatMark(totalEarned)} / ${totalMax}`;
+      const pct = totalMax > 0 ? Math.min(100, Math.max(0, (totalEarned / totalMax) * 100)) : 0;
+      sidebarScoreBar.style.width = `${pct}%`;
+      importedCountLabel.textContent = `${total} question${total === 1 ? "" : "s"} currently loaded`;
+    }
+
+    function renderRegimeBreakdown(activeQ) {
+      if (activeQ) {
+        const info = computeQuestionMarkInfo(activeQ);
+        const nextPenalty = getRegimeMultiplier(info.penaltyStepsUsed + 1);
+        regimeActiveQuestionBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-white truncate">Q${escapeHtml(String(activeQ.id))}: ${escapeHtml(activeQ.title)}</span>
+            <span class="shrink-0 font-mono text-emerald-300">${formatMark(info.earned)} / ${info.maxMarks}</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400">
+            Status: <span class="text-slate-200">${escapeHtml(info.modeLabel)}</span> ·
+            Next fail: <span class="text-amber-300">${Math.round(nextPenalty * 100)}%</span>
+          </div>
+        `;
+      }
+
+      const scopedQuestions = getScopedQuestions();
+      regimeBreakdownTbody.innerHTML = scopedQuestions
+        .map((q, idx) => {
+          const info = computeQuestionMarkInfo(q);
+          const isCurr = activeQ && String(q.id) === String(activeQ.id);
+          return `
+            <tr
+              data-jump-qid="${escapeHtml(String(q.id))}"
+              class="cursor-pointer transition hover:bg-slate-800/80 ${isCurr ? "bg-indigo-500/15" : ""}"
+            >
+              <td class="px-2.5 py-1.5 font-medium text-white truncate max-w-[110px]">#${idx + 1} ${escapeHtml(q.title)}</td>
+              <td class="px-2 py-1.5 text-slate-300">${info.maxMarks}</td>
+              <td class="px-2 py-1.5 font-mono text-amber-300">${Math.round(info.multiplier * 100)}%</td>
+              <td class="px-2.5 py-1.5 text-right font-mono font-semibold text-emerald-300">${formatMark(info.earned)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      regimeBreakdownTbody.querySelectorAll("tr[data-jump-qid]").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.activeQuestionId = row.getAttribute("data-jump-qid");
+          saveState();
+          renderWorkspace();
+        });
+      });
+    }
+
+    function updateRunnerButtons() {
+      const disabled = isRunning || state.questions.length === 0;
+      runPrecheckBtn.disabled = disabled;
+      runCheckBtn.disabled = disabled;
+    }
+
+    function renderTabs() {
+      questionTabsEl.innerHTML = "";
+      const scopedQuestions = getScopedQuestions();
+      scopedQuestions.forEach((q, idx) => {
+        const isActive = String(q.id) === String(state.activeQuestionId);
+        const stInfo = getStatusInfo(q.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = `Q${idx + 1}: ${q.title} (${q.marks} marks) — ${stInfo.label}`;
+        btn.className = [
+          "flex h-10 w-full items-center justify-center rounded-lg border text-xs transition select-none",
+          stInfo.tileCls,
+          isActive ? "ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-950 scale-[1.03]" : ""
+        ].join(" ");
+        btn.textContent = String(idx + 1);
+        btn.addEventListener("click", () => {
+          state.activeQuestionId = String(q.id);
+          saveState();
+          renderWorkspace();
+        });
+        questionTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderWorkspace() {
+      const q = getActiveQuestion();
+      if (!q) return;
+      ensurePyodideLoaded();
+
+      const scopedQuestions = getScopedQuestions();
+      const idx = scopedQuestions.findIndex((item) => String(item.id) === String(q.id));
+      const stInfo = getStatusInfo(q.id);
+
+      qBadge.textContent = `Q${idx + 1}`;
+      qMarksPill.textContent = `${q.marks || 0} marks`;
+      qStatusPill.className = `rounded-full border px-2.5 py-0.5 text-xs font-medium ${stInfo.cls}`;
+      qStatusPill.textContent = stInfo.label;
+      sidebarActiveLabel.textContent = `Q${idx + 1}: ${q.title}`;
+
+      qTitle.textContent = q.title;
+      const paragraphs = (q.prompt || "")
+        .split(/\n\s*\n/)
+        .filter((block) => block.trim() !== "");
+      qPrompt.innerHTML = paragraphs.length
+        ? paragraphs.map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br />")}</p>`).join("")
+        : `<p class="text-slate-400 italic">No prompt provided.</p>`;
+      runKatexAutoRender(qPrompt);
+
+      qShownTests.textContent = q.shown_tests || "# No shown tests provided";
+
+      const hasHint = Boolean(q.hint && q.hint.trim());
+      qExtrasCard.classList.toggle("hidden", !hasHint);
+      if (hasHint) {
+        qHintPanel.textContent = q.hint;
+        runKatexAutoRender(qHintPanel);
+      }
+      setCollapsible(qHintPanel, hintArrow, false);
+
+      const hasStarter = Boolean(q.starter_code && q.starter_code.trim());
+      loadStarterBtn.classList.toggle("hidden", !hasStarter);
+
+      const safeSlug = String(q.id).replace(/[^a-zA-Z0-9_-]/g, "_") || "item";
+      editorFilename.textContent = `question_${safeSlug}.py`;
+      codeEditor.value = getUserCode(q);
+      customInputBox.value = getCustomInput(q);
+      updateLineNumbers();
+      renderTabs();
+      renderRegimeBreakdown(q);
+    }
+
+    function getBundleStats(bundle) {
+      const qIds = Array.isArray(bundle.questionIds) ? bundle.questionIds : [];
+      const bQuestions = qIds
+        .map((id) => state.questions.find((q) => String(q.id) === String(id)))
+        .filter(Boolean);
+      const maxMarks = bQuestions.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
+      const earnedMarks = bQuestions.reduce((acc, q) => acc + computeQuestionMarkInfo(q).earned, 0);
+      const solvedCount = bQuestions.filter((q) => isQuestionSolved(q.id)).length;
+      return {
+        questions: bQuestions,
+        maxMarks,
+        earnedMarks,
+        solvedCount,
+        totalCount: bQuestions.length
+      };
+    }
+
+    function renderFileExplorer() {
+      const allMax = state.questions.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
+      const allEarned = state.questions.reduce((acc, q) => acc + computeQuestionMarkInfo(q).earned, 0);
+      explorerCumulativeBadge.textContent = `All Files: ${formatMark(allEarned)} / ${allMax} marks`;
+
+      if (!state.bundles || state.bundles.length === 0) {
+        explorerCardsGrid.innerHTML = "";
+        return;
+      }
+
+      explorerCardsGrid.innerHTML = state.bundles
+        .map((b) => {
+          const stats = getBundleStats(b);
+          const pct = stats.maxMarks > 0 ? Math.min(100, Math.max(0, (stats.earnedMarks / stats.maxMarks) * 100)) : 0;
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-mono text-sm font-bold text-sky-300 break-all">${escapeHtml(b.fileName || "imported.json")}</div>
+                    <div class="mt-0.5 text-xs text-slate-400">Imported: ${escapeHtml(b.importedAt || "")}</div>
+                  </div>
+                  <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">
+                    ${formatMark(stats.earnedMarks)} / ${stats.maxMarks}
+                  </span>
+                </div>
+
+                <div class="mt-4">
+                  <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>Solved: <strong class="text-slate-200">${stats.solvedCount} / ${stats.totalCount}</strong></span>
+                    <span>${Math.round(pct)}%</span>
+                  </div>
+                  <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 flex items-center gap-2">
+                <button
+                  type="button"
+                  data-open-bundle="${escapeHtml(String(b.bundleId))}"
+                  class="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500"
+                >
+                  Open Set
+                </button>
+                <button
+                  type="button"
+                  data-reset-bundle="${escapeHtml(String(b.bundleId))}"
+                  class="rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-500/40 hover:bg-amber-500/10"
+                >
+                  Reset Marks
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      explorerCardsGrid.querySelectorAll("[data-open-bundle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bId = btn.getAttribute("data-open-bundle");
+          const bundle = state.bundles.find((item) => String(item.bundleId) === String(bId));
+          if (!bundle) return;
+          state.activeBundleId = String(bundle.bundleId);
+          if (Array.isArray(bundle.questionIds) && bundle.questionIds.length > 0) {
+            state.activeQuestionId = String(bundle.questionIds[0]);
+          }
+          state.viewMode = "solver";
+          saveState();
+          renderApp();
+        });
+      });
+
+      explorerCardsGrid.querySelectorAll("[data-reset-bundle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bId = btn.getAttribute("data-reset-bundle");
+          const bundle = state.bundles.find((item) => String(item.bundleId) === String(bId));
+          if (!bundle || !Array.isArray(bundle.questionIds)) return;
+          bundle.questionIds.forEach((qid) => {
+            delete state.status[String(qid)];
+            delete state.codes[String(qid)];
+            delete state.customInputs[String(qid)];
+          });
+          saveState();
+          renderApp();
+        });
+      });
+    }
+
+    function renderApp() {
+      const hasQuestions = state.questions.length > 0;
+      const showExplorer = hasQuestions && state.viewMode !== "solver";
+
+      emptyStateView.classList.toggle("hidden", hasQuestions);
+      fileExplorerView.classList.toggle("hidden", !showExplorer);
+      workspaceView.classList.toggle("hidden", !(hasQuestions && !showExplorer));
+      headerExplorerBtn.classList.toggle("hidden", !hasQuestions);
+      cleanAllProgressBtn.classList.toggle("hidden", !hasQuestions);
+
+      updateScoreAndSolvedHeader();
+      updateRunnerButtons();
+
+      if (hasQuestions) {
+        const scopedQuestions = getScopedQuestions();
+        if (scopedQuestions.length > 0 && (!state.activeQuestionId || !scopedQuestions.some((q) => String(q.id) === String(state.activeQuestionId)))) {
+          state.activeQuestionId = String(scopedQuestions[0].id);
+          saveState();
+        }
+        if (showExplorer) {
+          renderFileExplorer();
+        } else {
+          renderWorkspace();
+        }
+      }
+    }
+
+    function showBanner(el, type, message) {
+      el.classList.remove(
+        "hidden",
+        "border-emerald-500/40",
+        "bg-emerald-500/15",
+        "text-emerald-200",
+        "border-rose-500/40",
+        "bg-rose-500/15",
+        "text-rose-200"
+      );
+      if (type === "success") {
+        el.classList.add("border-emerald-500/40", "bg-emerald-500/15", "text-emerald-200");
+      } else {
+        el.classList.add("border-rose-500/40", "bg-rose-500/15", "text-rose-200");
+      }
+      el.textContent = message;
+    }
+
+    // =========================================================================
+    // 6. Modals, Encryption/Decryption & Reset Actions
+    // =========================================================================
+    function openCryptoModal(tabName = "import") {
+      cryptoModal.classList.remove("hidden");
+      cryptoModal.classList.add("flex");
+      switchCryptoTab(tabName);
+      updateScoreAndSolvedHeader();
+      renderStagedQuestions();
+    }
+
+    function closeCryptoModal() {
+      cryptoModal.classList.add("hidden");
+      cryptoModal.classList.remove("flex");
+    }
+
+    function switchCryptoTab(tabName) {
+      const isImport = tabName === "import";
+      paneImportEncrypted.classList.toggle("hidden", !isImport);
+      paneEncryptExport.classList.toggle("hidden", isImport);
+
+      tabImportEncrypted.className = isImport
+        ? "rounded-t-xl border-x border-t border-sky-500/40 bg-slate-900 px-4 py-2 text-xs font-semibold text-sky-300"
+        : "rounded-t-xl border-x border-t border-transparent bg-transparent px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200";
+
+      tabEncryptExport.className = !isImport
+        ? "rounded-t-xl border-x border-t border-indigo-500/40 bg-slate-900 px-4 py-2 text-xs font-semibold text-indigo-300"
+        : "rounded-t-xl border-x border-t border-transparent bg-transparent px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200";
+    }
+
+    function openHostingModal() {
+      hostingModal.classList.remove("hidden");
+      hostingModal.classList.add("flex");
+    }
+
+    function closeHostingModal() {
+      hostingModal.classList.add("hidden");
+      hostingModal.classList.remove("flex");
+    }
+
+    headerImportBtn.addEventListener("click", () => openCryptoModal("import"));
+    emptyImportBtn.addEventListener("click", () => openCryptoModal("import"));
+    headerBuilderBtn.addEventListener("click", () => openCryptoModal("export"));
+    emptyBuilderBtn.addEventListener("click", () => openCryptoModal("export"));
+    closeCryptoModalBtn.addEventListener("click", closeCryptoModal);
+
+    cryptoModal.addEventListener("click", (e) => {
+      if (e.target === cryptoModal) closeCryptoModal();
+    });
+
+    headerHostingBtn.addEventListener("click", openHostingModal);
+    emptyHostingBtn.addEventListener("click", openHostingModal);
+    closeHostingModalBtn.addEventListener("click", closeHostingModal);
+
+    hostingModal.addEventListener("click", (e) => {
+      if (e.target === hostingModal) closeHostingModal();
+    });
+
+    tabImportEncrypted.addEventListener("click", () => switchCryptoTab("import"));
+    tabEncryptExport.addEventListener("click", () => switchCryptoTab("export"));
+
+    importFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        importPayloadTextarea.value = await file.text();
+        showBanner(importFeedback, "success", `Loaded "${file.name}". Enter passphrase and click Decrypt & Load Questions.`);
+      } catch (err) {
+        showBanner(importFeedback, "error", `Could not read file: ${err.message || err}`);
+      }
+    });
+
+    clearImportPayloadBtn.addEventListener("click", () => {
+      importFileInput.value = "";
+      importPayloadTextarea.value = "";
+      importFeedback.classList.add("hidden");
+    });
+
+    headerExplorerBtn.addEventListener("click", () => {
+      state.viewMode = "explorer";
+      saveState();
+      renderApp();
+    });
+
+    decryptImportBtn.addEventListener("click", async () => {
+      try {
+        const imported = await decryptAndParseQuestions(
+          importPayloadTextarea.value,
+          importPassphraseInput.value
+        );
+        const uploadedFile = importFileInput.files && importFileInput.files[0];
+        const fileName = uploadedFile ? uploadedFile.name : `bundle_${state.bundles.length + 1}.json`;
+        const bundleId = `bundle_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+        state.questions.push(...imported);
+        state.bundles.push({
+          bundleId,
+          fileName,
+          importedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          questionIds: imported.map((q) => String(q.id))
+        });
+        state.activeBundleId = bundleId;
+        state.activeQuestionId = String(imported[0].id);
+        state.viewMode = "explorer";
+        saveState();
+        renderApp();
+        showBanner(
+          importFeedback,
+          "success",
+          `Decrypted and loaded ${imported.length} question${imported.length === 1 ? "" : "s"}.`
+        );
+        importPassphraseInput.value = "";
+        closeCryptoModal();
+      } catch (err) {
+        showBanner(importFeedback, "error", err && err.message ? err.message : String(err));
+      }
+    });
+
+    function clearDraftInputs() {
+      draftIdInput.value = "";
+      draftTitleInput.value = "";
+      draftMarksInput.value = "8";
+      draftPromptInput.value = "";
+      draftStarterCodeInput.value = "";
+      draftShownTestsInput.value = "";
+      draftHiddenTestsInput.value = "";
+      draftHintInput.value = "";
+    }
+
+    function renderStagedQuestions() {
+      stagedCountEl.textContent = String(stagedQuestions.length);
+      if (stagedQuestions.length === 0) {
+        stagedListEl.textContent = "No staged questions yet. Add a question above to build an encrypted bundle.";
+        return;
+      }
+      stagedListEl.innerHTML = stagedQuestions
+        .map(
+          (q, idx) =>
+            `<div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">
+              <span><strong class="text-white">#${idx + 1}: ${escapeHtml(q.title)}</strong> <span class="text-slate-400">(${escapeHtml(q.id)})</span></span>
+              <span class="text-[11px] text-indigo-300">${q.marks} marks</span>
+            </div>`
+        )
+        .join("");
+    }
+
+    clearDraftFieldsBtn.addEventListener("click", clearDraftInputs);
+
+    stageQuestionBtn.addEventListener("click", () => {
+      const title = draftTitleInput.value.trim();
+      const prompt = draftPromptInput.value.trim();
+      const shown_tests = draftShownTestsInput.value.trim();
+      const hidden_tests = draftHiddenTestsInput.value.trim();
+      const marks = Number(draftMarksInput.value) > 0 ? Number(draftMarksInput.value) : 8;
+
+      if (!title || (!prompt && !shown_tests && !hidden_tests)) {
+        showBanner(exportFeedback, "error", "Provide at least a Title plus a Prompt or test cases.");
+        return;
+      }
+
+      const id = draftIdInput.value.trim() || String(stagedQuestions.length + 1);
+      stagedQuestions.push({
+        id,
+        title,
+        marks,
+        prompt,
+        starter_code: draftStarterCodeInput.value,
+        shown_tests,
+        hidden_tests,
+        hint: draftHintInput.value.trim()
+      });
+      renderStagedQuestions();
+      clearDraftInputs();
+      showBanner(exportFeedback, "success", `Staged "${title}".`);
+    });
+
+    clearStagedBtn.addEventListener("click", () => {
+      stagedQuestions = [];
+      generatedEncryptedJson = "";
+      encryptedOutputTextarea.value = "";
+      downloadBundleBtn.disabled = true;
+      copyBundleBtn.disabled = true;
+      exportFeedback.classList.add("hidden");
+      renderStagedQuestions();
+    });
+
+    encryptBundleBtn.addEventListener("click", async () => {
+      try {
+        generatedEncryptedJson = await encryptPayload(
+          stagedQuestions,
+          exportPassphraseInput.value
+        );
+        encryptedOutputTextarea.value = generatedEncryptedJson;
+        downloadBundleBtn.disabled = false;
+        copyBundleBtn.disabled = false;
+        showBanner(exportFeedback, "success", "Encrypted bundle ready. Download .json or copy JSON.");
+      } catch (err) {
+        showBanner(exportFeedback, "error", err && err.message ? err.message : String(err));
+      }
+    });
+
+    downloadBundleBtn.addEventListener("click", () => {
+      if (!generatedEncryptedJson) return;
+      const blob = new Blob([generatedEncryptedJson], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cs1302a_questions_encrypted.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    copyBundleBtn.addEventListener("click", () => {
+      if (!generatedEncryptedJson) return;
+      encryptedOutputTextarea.focus();
+      encryptedOutputTextarea.select();
+      try {
+        document.execCommand("copy");
+        showBanner(exportFeedback, "success", "Copied encrypted JSON to clipboard.");
+      } catch {
+        showBanner(exportFeedback, "error", "Copy failed; select and copy from the output box.");
+      }
+    });
+
+    cleanAllProgressBtn.addEventListener("click", () => {
+      state.codes = {};
+      state.customInputs = {};
+      state.status = {};
+      if (state.questions.length > 0) {
+        state.activeQuestionId = String(state.questions[0].id);
+      }
+      consoleStdout.textContent = "";
+      consoleStderr.textContent = "";
+      runVerdictBadge.className = "rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300";
+      runVerdictBadge.textContent = "Ready";
+      assertionSummary.innerHTML = "All progress, marks, and code cleaned. Ready for fresh attempts.";
+      saveState();
+      renderApp();
+    });
+
+    clearImportedBtn.addEventListener("click", async () => {
+      await clearAllPersistedState();
+      consoleStdout.textContent = "";
+      consoleStderr.textContent = "";
+      runVerdictBadge.className = "rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300";
+      runVerdictBadge.textContent = "Ready";
+      assertionSummary.innerHTML = "Click <strong>Precheck</strong> or <strong>Check</strong> below.";
+      renderApp();
+    });
+
+    // =========================================================================
+    // 7. Editor & Pyodide Test Runner
+    // =========================================================================
+    codeEditor.addEventListener("input", () => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      state.codes[String(q.id)] = codeEditor.value;
+      saveState();
+      updateLineNumbers();
+    });
+
+    customInputBox.addEventListener("input", () => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      state.customInputs[String(q.id)] = customInputBox.value;
+      saveState();
+    });
+
+    clearCustomInputBtn.addEventListener("click", () => {
+      const q = getActiveQuestion();
+      customInputBox.value = "";
+      if (q) {
+        delete state.customInputs[String(q.id)];
+        saveState();
+      }
+    });
+
+    if (editorScrollBox) {
+      editorScrollBox.addEventListener("scroll", () => {
+        lineNumbersEl.scrollTop = editorScrollBox.scrollTop;
+      });
+    }
+
+    codeEditor.addEventListener("keydown", (e) => {
+      const start = codeEditor.selectionStart;
+      const end = codeEditor.selectionEnd;
+      const val = codeEditor.value;
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+
+        if (!e.shiftKey) {
+          if (start !== end && val.slice(start, end).includes("\n")) {
+            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+            const lineEndIdx = val.indexOf("\n", end);
+            const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+            const block = val.slice(lineStart, blockEnd);
+            const indented = block
+              .split("\n")
+              .map((line) => "    " + line)
+              .join("\n");
+            const addedTotal = indented.length - block.length;
+            codeEditor.value = val.slice(0, lineStart) + indented + val.slice(blockEnd);
+            codeEditor.selectionStart = start + 4;
+            codeEditor.selectionEnd = end + addedTotal;
+          } else {
+            const tabSpaces = "    ";
+            codeEditor.value = val.slice(0, start) + tabSpaces + val.slice(end);
+            codeEditor.selectionStart = codeEditor.selectionEnd = start + tabSpaces.length;
+          }
+        } else {
+          const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+          const lineEndIdx = val.indexOf("\n", end);
+          const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+          const block = val.slice(lineStart, blockEnd);
+          const lines = block.split("\n");
+          let firstRemoved = 0;
+          const outdented = lines
+            .map((line, idx) => {
+              const match = line.match(/^( {1,4}|\t)/);
+              const removed = match ? match[0].length : 0;
+              if (idx === 0) firstRemoved = removed;
+              return line.slice(removed);
+            })
+            .join("\n");
+          const diff = block.length - outdented.length;
+          codeEditor.value = val.slice(0, lineStart) + outdented + val.slice(blockEnd);
+          codeEditor.selectionStart = Math.max(lineStart, start - firstRemoved);
+          codeEditor.selectionEnd = Math.max(lineStart, end - diff);
+        }
+
+        const q = getActiveQuestion();
+        if (q) {
+          state.codes[String(q.id)] = codeEditor.value;
+          saveState();
+        }
+        updateLineNumbers();
+      } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const beforeCursor = val.slice(lineStart, start);
+        const leadingMatch = beforeCursor.match(/^[ \t]*/);
+        const baseIndent = leadingMatch ? leadingMatch[0].replace(/\t/g, "    ") : "";
+        const trimmedBefore = beforeCursor.trimEnd();
+        const extraIndent = trimmedBefore.endsWith(":") ? "    " : "";
+        const insertion = "\n" + baseIndent + extraIndent;
+
+        codeEditor.value = val.slice(0, start) + insertion + val.slice(end);
+        codeEditor.selectionStart = codeEditor.selectionEnd = start + insertion.length;
+
+        const q = getActiveQuestion();
+        if (q) {
+          state.codes[String(q.id)] = codeEditor.value;
+          saveState();
+        }
+        updateLineNumbers();
+      } else if (e.key === "Backspace" && start === end && start > 0) {
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const beforeCursor = val.slice(lineStart, start);
+        if (/^ +$/.test(beforeCursor) && beforeCursor.length % 4 === 0) {
+          e.preventDefault();
+          codeEditor.value = val.slice(0, start - 4) + val.slice(end);
+          codeEditor.selectionStart = codeEditor.selectionEnd = start - 4;
+
+          const q = getActiveQuestion();
+          if (q) {
+            state.codes[String(q.id)] = codeEditor.value;
+            saveState();
+          }
+          updateLineNumbers();
+        }
+      }
+    });
+
+    loadStarterBtn.addEventListener("click", () => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      codeEditor.value = q.starter_code;
+      state.codes[String(q.id)] = q.starter_code;
+      saveState();
+      updateLineNumbers();
+    });
+
+    resetQuestionCodeBtn.addEventListener("click", () => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      delete state.codes[String(q.id)];
+      delete state.status[String(q.id)];
+      saveState();
+      renderWorkspace();
+      updateScoreAndSolvedHeader();
+    });
+
+    toggleHintBtn.addEventListener("click", () => {
+      setCollapsible(qHintPanel, hintArrow, qHintPanel.classList.contains("hidden"));
+    });
+
+    clearOutputBtn.addEventListener("click", () => {
+      consoleStdout.textContent = "";
+      consoleStderr.textContent = "";
+      runVerdictBadge.className = "rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300";
+      runVerdictBadge.textContent = "Ready";
+      assertionSummary.innerHTML = "Output cleared.";
+    });
+
+    let pyodideInitPromise = null;
+
+    async function ensurePyodideLoaded() {
+      if (pyodideReady && pyodideInstance) return pyodideInstance;
+      if (pyodideInitPromise) return pyodideInitPromise;
+
+      pyodideDot.classList.remove("bg-slate-400", "bg-rose-400");
+      pyodideDot.classList.add("animate-pulse", "bg-amber-400");
+      pyodideStatus.className =
+        "flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300";
+      pyodideLabel.textContent = "Loading Python…";
+
+      pyodideInitPromise = (async () => {
+        try {
+          if (typeof loadPyodide !== "function") {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
+              s.onload = resolve;
+              s.onerror = () => reject(new Error("Failed to load Pyodide script from CDN."));
+              document.head.appendChild(s);
+            });
+          }
+          pyodideInstance = await loadPyodide({
+            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/"
+          });
+          pyodideReady = true;
+          pyodideDot.classList.remove("animate-pulse", "bg-amber-400");
+          pyodideDot.classList.add("bg-emerald-400");
+          pyodideStatus.className =
+            "flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300";
+          pyodideLabel.textContent = "Python 3 Ready";
+          return pyodideInstance;
+        } catch (err) {
+          pyodideReady = false;
+          pyodideInitPromise = null;
+          pyodideDot.classList.remove("animate-pulse", "bg-amber-400");
+          pyodideDot.classList.add("bg-rose-400");
+          pyodideStatus.className =
+            "flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300";
+          pyodideLabel.textContent = "Pyodide Error";
+          consoleStderr.textContent = String(err && err.stack ? err.stack : err);
+          throw err;
+        } finally {
+          updateRunnerButtons();
+        }
+      })();
+
+      return pyodideInitPromise;
+    }
+
+    function initPyodide() {
+      if (state.questions.length > 0 && state.viewMode === "solver") {
+        ensurePyodideLoaded();
+      } else {
+        pyodideDot.classList.remove("animate-pulse", "bg-amber-400");
+        pyodideDot.classList.add("bg-slate-400");
+        pyodideStatus.className =
+          "flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-300";
+        pyodideLabel.textContent = "Python Idle";
+        updateRunnerButtons();
+      }
+    }
+
+    let answerGlowTimeout = null;
+    function triggerAnswerGlow(isCorrect) {
+      document.body.classList.remove("answer-glow-correct", "answer-glow-wrong");
+      void document.body.offsetWidth;
+      document.body.classList.add(isCorrect ? "answer-glow-correct" : "answer-glow-wrong");
+      if (answerGlowTimeout) {
+        clearTimeout(answerGlowTimeout);
+      }
+      answerGlowTimeout = setTimeout(() => {
+        document.body.classList.remove("answer-glow-correct", "answer-glow-wrong");
+        answerGlowTimeout = null;
+      }, 3000);
+    }
+
+    async function runSuite(mode = "check") {
+      const q = getActiveQuestion();
+      if (!q || isRunning) return;
+      if (!pyodideReady || !pyodideInstance) {
+        try {
+          await ensurePyodideLoaded();
+        } catch {
+          return;
+        }
+      }
+
+      const isPrecheck = mode === "precheck" || mode === "shown";
+      const userCode = codeEditor.value;
+      const customScratchpad = (customInputBox.value || "").trim();
+      const shownScript = (q.shown_tests || "").trim();
+      const hiddenScript = (q.hidden_tests || "").trim();
+
+      const testScript = isPrecheck
+        ? (customScratchpad || shownScript)
+        : [shownScript, hiddenScript].filter(Boolean).join("\n\n");
+      const modeLabel = isPrecheck ? "Precheck" : "Check";
+
+      if (!testScript) {
+        runVerdictBadge.className = "rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300";
+        runVerdictBadge.textContent = "No Tests";
+        assertionSummary.textContent = `No test cases defined for ${modeLabel}.`;
+        return;
+      }
+
+      isRunning = true;
+      updateRunnerButtons();
+      consoleStdout.textContent = "";
+      consoleStderr.textContent = "";
+      runVerdictBadge.className = "rounded-full border border-indigo-400/50 bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold text-indigo-200";
+      runVerdictBadge.textContent = `Running…`;
+      assertionSummary.innerHTML = `Running <strong>${escapeHtml(modeLabel)}</strong> for <code>${escapeHtml(q.title)}</code>…`;
+
+      const stdoutLines = [];
+      const stderrLines = [];
+      pyodideInstance.setStdout({ batched: (msg) => stdoutLines.push(msg) });
+      pyodideInstance.setStderr({ batched: (msg) => stderrLines.push(msg) });
+
+      const harness = `
+import traceback
+
+__ns = {"__name__": "__main__"}
+__ok = False
+__err = ""
+__err_name = ""
+__err_msg = ""
+
+try:
+    exec(${JSON.stringify(userCode)}, __ns)
+    exec(${JSON.stringify(testScript)}, __ns)
+    __ok = True
+except Exception as e:
+    __err_name = type(e).__name__
+    __err_msg = str(e)
+    __err = traceback.format_exc()
+`;
+
+      try {
+        await pyodideInstance.runPythonAsync(harness);
+        const passed = Boolean(pyodideInstance.globals.get("__ok"));
+        const errText = String(pyodideInstance.globals.get("__err") || "");
+        const errName = String(pyodideInstance.globals.get("__err_name") || "");
+        const errMsg = String(pyodideInstance.globals.get("__err_msg") || "");
+
+        pyodideInstance.globals.delete("__ns");
+        pyodideInstance.globals.delete("__ok");
+        pyodideInstance.globals.delete("__err");
+        pyodideInstance.globals.delete("__err_name");
+        pyodideInstance.globals.delete("__err_msg");
+
+        consoleStdout.textContent = stdoutLines.join("\n") || "(no stdout)";
+
+        const key = String(q.id);
+        const prev = state.status[key] || {};
+        const updated = { ...prev, attempted: true };
+        let stepsUsed = Number(prev.penaltyStepsUsed) || 0;
+
+        if (isPrecheck) {
+          updated.shownPassed = passed;
+          updated.checked = Boolean(prev.checked);
+        } else {
+          updated.checked = true;
+          updated.allPassed = passed;
+          if (passed) {
+            updated.shownPassed = true;
+            updated.hiddenPassed = true;
+          }
+          if (!passed) {
+            stepsUsed += 1;
+          }
+        }
+        updated.penaltyStepsUsed = stepsUsed;
+
+        state.status[key] = updated;
+        saveState();
+        renderWorkspace();
+        updateScoreAndSolvedHeader();
+
+        triggerAnswerGlow(passed);
+
+        if (passed) {
+          consoleStderr.textContent = stderrLines.join("\n") || "(none)";
+          runVerdictBadge.className = "rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300";
+          runVerdictBadge.textContent = `${modeLabel} passed ✓`;
+          assertionSummary.innerHTML = `<span class="font-semibold text-emerald-300">${escapeHtml(modeLabel)} passed</span> for <code>${escapeHtml(q.title)}</code>.`;
+        } else {
+          const errorType = errName || "Error";
+          const errorDetail = errMsg ? `: ${errMsg}` : "";
+          consoleStderr.textContent = errText.trim() || stderrLines.join("\n") || `${errorType}${errorDetail}`;
+          runVerdictBadge.className = "rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300";
+          runVerdictBadge.textContent = `${errorType} ✗`;
+          assertionSummary.innerHTML = `<span class="font-semibold text-rose-300">${escapeHtml(modeLabel)} error: ${escapeHtml(errorType)}${escapeHtml(errorDetail)}</span>`;
+        }
+      } catch (err) {
+        const jsErrName = (err && err.name) ? String(err.name) : "RuntimeError";
+        const jsErrMsg = (err && err.message) ? String(err.message) : String(err);
+        consoleStdout.textContent = stdoutLines.join("\n") || "(no stdout)";
+        consoleStderr.textContent = `${jsErrName}: ${jsErrMsg}\n` + String(err && err.stack ? err.stack : "");
+        runVerdictBadge.className = "rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300";
+        runVerdictBadge.textContent = `${jsErrName} ✗`;
+        assertionSummary.innerHTML = `<span class="font-semibold text-rose-300">${escapeHtml(modeLabel)} error: ${escapeHtml(jsErrName)}: ${escapeHtml(jsErrMsg)}</span>`;
+      } finally {
+        isRunning = false;
+        updateRunnerButtons();
+      }
+    }
+
+    runPrecheckBtn.addEventListener("click", () => runSuite("precheck"));
+    runCheckBtn.addEventListener("click", () => runSuite("check"));
+
+    // =========================================================================
+    // 9. Corner 2-Hour Countdown Timer
+    // =========================================================================
+    (() => {
+      const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+      const widget = document.getElementById("corner-timer");
+      const pillBtn = document.getElementById("corner-timer-pill-btn");
+      const compactReadout = document.getElementById("corner-timer-compact-readout");
+      const quickToggleBtn = document.getElementById("corner-timer-quick-toggle");
+      const collapseBtn = document.getElementById("corner-timer-collapse-btn");
+      const displayEl = document.getElementById("corner-timer-display");
+      const statusEl = document.getElementById("corner-timer-status");
+      const progressEl = document.getElementById("corner-timer-progress");
+      const dotEl = document.getElementById("corner-timer-dot");
+      const startBtn = document.getElementById("corner-timer-start-btn");
+      const resetBtn = document.getElementById("corner-timer-reset-btn");
+
+      if (!widget || !displayEl || !startBtn || !resetBtn) return;
+
+      let remainingMs = TWO_HOURS_MS;
+      let endTimestamp = null;
+      let running = false;
+      let collapsed = false;
+      let intervalId = null;
+
+      function formatHms(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const hours = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        return [
+          String(hours).padStart(2, "0"),
+          String(mins).padStart(2, "0"),
+          String(secs).padStart(2, "0")
+        ].join(":");
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [587.33, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const startAt = ctx.currentTime + idx * 0.18;
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 0.48);
+          });
+        } catch {
+          // Ignore audio context restrictions
+        }
+      }
+
+      function getCurrentRemainingMs() {
+        if (!running || endTimestamp === null) return remainingMs;
+        return Math.max(0, endTimestamp - Date.now());
+      }
+
+      function renderTimer() {
+        const currentMs = getCurrentRemainingMs();
+        const formatted = formatHms(currentMs);
+        const pct = Math.max(0, Math.min(100, (currentMs / TWO_HOURS_MS) * 100));
+
+        displayEl.textContent = formatted;
+        compactReadout.textContent = formatted;
+        progressEl.style.width = `${pct}%`;
+
+        widget.classList.toggle("is-collapsed", collapsed);
+        compactReadout.classList.toggle("hidden", !collapsed);
+        collapseBtn.textContent = collapsed ? "+" : "—";
+
+        const finished = !running && currentMs === 0;
+        widget.classList.toggle("timer-finished", finished);
+
+        if (running) {
+          startBtn.textContent = "Pause";
+          quickToggleBtn.textContent = "Pause";
+          statusEl.textContent = "Running";
+          statusEl.className = "rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300";
+          dotEl.className = "h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400";
+        } else if (finished) {
+          startBtn.textContent = "Start";
+          quickToggleBtn.textContent = "Start";
+          statusEl.textContent = "Time's Up";
+          statusEl.className = "rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-300";
+          dotEl.className = "h-2 w-2 shrink-0 rounded-full bg-rose-400";
+        } else {
+          startBtn.textContent = "Start";
+          quickToggleBtn.textContent = "Start";
+          const isPaused = currentMs < TWO_HOURS_MS;
+          statusEl.textContent = isPaused ? "Paused" : "Ready";
+          statusEl.className = isPaused
+            ? "rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300"
+            : "rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300";
+          dotEl.className = isPaused
+            ? "h-2 w-2 shrink-0 rounded-full bg-amber-400"
+            : "h-2 w-2 shrink-0 rounded-full bg-sky-400";
+        }
+      }
+
+      function tick() {
+        if (!running) return;
+        const left = getCurrentRemainingMs();
+        if (left <= 0) {
+          remainingMs = 0;
+          endTimestamp = null;
+          running = false;
+          stopInterval();
+          renderTimer();
+          playChime();
+          return;
+        }
+        renderTimer();
+      }
+
+      function startInterval() {
+        stopInterval();
+        intervalId = window.setInterval(tick, 200);
+      }
+
+      function stopInterval() {
+        if (intervalId !== null) {
+          window.clearInterval(intervalId);
+          intervalId = null;
+        }
+      }
+
+      function toggleStartPause() {
+        if (running) {
+          remainingMs = getCurrentRemainingMs();
+          endTimestamp = null;
+          running = false;
+          stopInterval();
+          renderTimer();
+        } else {
+          if (remainingMs <= 0) {
+            remainingMs = TWO_HOURS_MS;
+          }
+          endTimestamp = Date.now() + remainingMs;
+          running = true;
+          renderTimer();
+          startInterval();
+        }
+      }
+
+      function resetTimer() {
+        running = false;
+        endTimestamp = null;
+        remainingMs = TWO_HOURS_MS;
+        stopInterval();
+        renderTimer();
+      }
+
+      function toggleCollapse() {
+        collapsed = !collapsed;
+        renderTimer();
+      }
+
+      startBtn.addEventListener("click", toggleStartPause);
+      quickToggleBtn.addEventListener("click", toggleStartPause);
+      resetBtn.addEventListener("click", resetTimer);
+      collapseBtn.addEventListener("click", toggleCollapse);
+      pillBtn.addEventListener("click", toggleCollapse);
+
+      renderTimer();
+    })();
+
+    // =========================================================================
+    // 8. Initial Boot
+    // =========================================================================
+    (async () => {
+      await hydrateStateFromDb();
+      renderApp();
+      initPyodide();
+    })();
+  </script>
+</body>
+</html>
